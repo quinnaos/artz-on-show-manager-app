@@ -55,6 +55,7 @@ const ROOMS_LOCKED = { t: 'Tutors are responsible for their rooms: lights out, w
 const LATE_PARENTS = { t: 'Ring late parents at 4.15 pm to check that they are on their way.' };
 const DEBRIEF = { t: 'Daily Debrief', more: 'Talk through the debrief with your team and record on JotForm link in Teams. This is to be a GROUP conversation with your team so that everyone is on the same page. Send staff home by 4:30pm.' };
 const TIMESHEETS = { t: 'Staff Timesheets – Daily', more: 'Check that the timesheets have been filled out by each tutor. The Manager must sign the timesheet. Ensure all the timesheets round to the nearest 5 minutes.' };
+const PAYROLL_APPROVE = { t: 'Approve staff hours in the Payroll App' };
 const ROAD_SIGN_IN = { t: 'Bring Artz on Show road sign inside.' };
 const LOCK_UP = { t: 'Ensure all doors and windows are securely locked before you set an alarm and leave for the night.' };
 const SPOTIFY = { t: 'Use the themed Spotify playlist to play very quietly during the Welcome. Put the speaker out of reach.' };
@@ -86,7 +87,7 @@ export const DAYS: ChecklistDef[] = [
         CERTS_POINTS_ORG, INTRO_FINALE, GROUP_TIME_STARTS, MEDICINE, FINISH_ON_TIME,
       ]},
       { name: 'Close of day', items: [
-        ROOMS_LOCKED, LATE_PARENTS, DEBRIEF, TIMESHEETS, ROAD_SIGN_IN, LOCK_UP,
+        ROOMS_LOCKED, LATE_PARENTS, DEBRIEF, TIMESHEETS, PAYROLL_APPROVE, ROAD_SIGN_IN, LOCK_UP,
       ]},
     ]},
   { id: 'tue', name: 'Day 2', abbr: 'D2', sub: 'Photography Day · drama script', subAlt: { epsom: 'Drama script printed and handed out' },
@@ -118,7 +119,7 @@ export const DAYS: ChecklistDef[] = [
         CERTS_POINTS_ORG, INTRO_FINALE, GROUP_TIME_STARTS, MEDICINE, FINISH_ON_TIME,
       ]},
       { name: 'Close of day', items: [
-        ROOMS_LOCKED, LATE_PARENTS, DEBRIEF, TIMESHEETS, ROAD_SIGN_IN, LOCK_UP,
+        ROOMS_LOCKED, LATE_PARENTS, DEBRIEF, TIMESHEETS, PAYROLL_APPROVE, ROAD_SIGN_IN, LOCK_UP,
       ]},
     ]},
   { id: 'wed', name: 'Day 3', abbr: 'D3', sub: 'Dances finished, learning lines', subAlt: { epsom: 'Photography Day · dances finished, learning lines' },
@@ -148,12 +149,14 @@ export const DAYS: ChecklistDef[] = [
       { name: 'Afternoon', items: [
         CERTS_POINTS_ORG, INTRO_FINALE,
         { t: 'Intro/Finale Leaders - these should be confirmed today.' },
-        GROUP_TIME_STARTS, MEDICINE, FINISH_ON_TIME,
+        GROUP_TIME_STARTS,
+        { t: 'Put out Show Newsletters on table' },
+        MEDICINE, FINISH_ON_TIME,
       ]},
       { name: 'Close of day', items: [
         ROOMS_LOCKED, LATE_PARENTS,
         { t: 'Let ALL staff know, unless they’re working next week, they need to Return uniform Friday after the show.' },
-        DEBRIEF, TIMESHEETS, ROAD_SIGN_IN, LOCK_UP,
+        DEBRIEF, TIMESHEETS, PAYROLL_APPROVE, ROAD_SIGN_IN, LOCK_UP,
       ]},
     ]},
   { id: 'thu', name: 'Day 4', abbr: 'D4', sub: 'Run sheet and show prep',
@@ -181,12 +184,13 @@ export const DAYS: ChecklistDef[] = [
         { t: 'Detach student lanyards from plastic name pockets.', more: 'Bundle plastic pockets & name tags in a rubber band and place into Admin box. Lanyards are to be placed into laundry bag in Admin Box' },
         CERTS_POINTS_ORG, INTRO_FINALE,
         { t: 'At 3:45pm group times starts. Do not show any dances today.' },
+        { t: 'Prepare your closing speech via the Closing Speech tab' },
         MEDICINE, FINISH_ON_TIME,
       ]},
       { name: 'Close of day', items: [
         ROOMS_LOCKED, LATE_PARENTS, DEBRIEF,
         { t: 'Recap outline for SHOW DAY. Does your team know the plan?' },
-        TIMESHEETS, ROAD_SIGN_IN, LOCK_UP,
+        TIMESHEETS, PAYROLL_APPROVE, ROAD_SIGN_IN, LOCK_UP,
       ]},
     ]},
   { id: 'fri', name: 'Day 5', abbr: 'D5', sub: 'SHOW DAY',
@@ -248,7 +252,7 @@ export const DAYS: ChecklistDef[] = [
         { t: 'Tutors collect lost property and take down the art immediately after Certificates and Points.' },
         { t: 'Tutors are responsible for helping tidy up: lights out, windows closed, lost property collected. Lock rooms. Begin Pack Out' },
         { t: 'Refer to the Manager Pack Out Checklist to begin packing out.', more: 'Please delegate two tutors to complete the Tutor 1 and Tutor 2 Packout lists. Ensure the Workshop Gear Checklist is completed.' },
-        DEBRIEF, TIMESHEETS, LOCK_UP,
+        DEBRIEF, TIMESHEETS, PAYROLL_APPROVE, LOCK_UP,
       ]},
     ]},
 ];
