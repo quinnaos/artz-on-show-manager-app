@@ -63,3 +63,9 @@ export type Contact = {
   role: string;
   phone: string;
 };
+
+export type FormLink = {
+  name: string;
+  description: string;
+  url: string;
+};
