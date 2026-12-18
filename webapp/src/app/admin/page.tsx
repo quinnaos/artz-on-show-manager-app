@@ -29,18 +29,32 @@ const cardStyle = {
   boxShadow: 'var(--shadow-glass)',
 };
 
-export default async function AdminPage() {
+const RECENT_WORKSHOPS_LIMIT = 20;
+
+export default async function AdminPage(props: PageProps<'/admin'>) {
   const profile = await getProfile();
   if (!profile) redirect('/pending');
   if (profile.role !== 'owner') redirect('/hubs');
 
+  const showAllWorkshops = (await props.searchParams).all === '1';
+
   const supabase = await createClient();
-  const [{ data: profiles }, { data: managerHubs }, { data: invites }, { data: workshops }] = await Promise.all([
+  // Workshop rows are never deleted (only their ticks/points/sign-offs are,
+  // after 4 weeks) - so this list only ever grows over the life of the
+  // business. Cap it to the most recent ones by default; every old workshop
+  // is still reachable via "Show all workshops" below.
+  let workshopsQuery = supabase.from('workshops').select('id, hub_id, start_date, label').order('start_date', { ascending: false });
+  if (!showAllWorkshops) workshopsQuery = workshopsQuery.limit(RECENT_WORKSHOPS_LIMIT + 1);
+
+  const [{ data: profiles }, { data: managerHubs }, { data: invites }, { data: workshopRows }] = await Promise.all([
     supabase.from('profiles').select('id, name, email, role').order('created_at'),
     supabase.from('manager_hubs').select('profile_id, hub_id'),
     supabase.from('invited_emails').select('email, name, role, hub_ids').order('created_at'),
-    supabase.from('workshops').select('id, hub_id, start_date, label').order('start_date', { ascending: false }),
+    workshopsQuery,
   ]);
+
+  const hasMoreWorkshops = !showAllWorkshops && (workshopRows ?? []).length > RECENT_WORKSHOPS_LIMIT;
+  const workshops = hasMoreWorkshops ? (workshopRows ?? []).slice(0, RECENT_WORKSHOPS_LIMIT) : workshopRows;
 
   const hubsFor = (profileId: string) => (managerHubs ?? []).filter((h) => h.profile_id === profileId).map((h) => h.hub_id);
 
@@ -169,6 +183,14 @@ export default async function AdminPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {(hasMoreWorkshops || showAllWorkshops) && (
+            <div style={{ marginTop: 10 }}>
+              <Link href={showAllWorkshops ? '/admin' : '/admin?all=1'} style={{ font: "500 12.5px/1 var(--font-sans)", color: 'var(--accent)' }}>
+                {showAllWorkshops ? `Show recent workshops only` : `Show all workshops`}
+              </Link>
             </div>
           )}
         </section>

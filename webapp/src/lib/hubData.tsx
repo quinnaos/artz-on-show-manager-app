@@ -115,11 +115,38 @@ export function HubDataProvider({
     let cancelled = false;
     async function load() {
       setLoading(true);
-      const [t, a, s, w, sd, hg] = await Promise.all([
-        supabase.from('ticks').select('hub_id, scope, item_index, ticked_at, ticked_by, workshop_id').eq('hub_id', hubId),
-        supabase.from('points_awards').select('id, hub_id, day_id, group_id, delta, awarded_by, created_at, workshop_id').eq('hub_id', hubId),
-        supabase.from('sign_offs').select('hub_id, scope, signed_by, signed_at, workshop_id').eq('hub_id', hubId),
-        supabase.from('workshops').select('id, hub_id, start_date, label').eq('hub_id', hubId),
+
+      // Workshops is small (one row per week a hub has ever run), so it's
+      // fetched first and unfiltered. Everything else is scoped to just the
+      // workshop that's actually current (or the shared off-season bucket)
+      // - ticks/points/sign-offs otherwise pile up unbounded for as long as
+      // any workshop stays inside the 4-week retention window, and every hub
+      // screen would keep re-downloading all of it on every visit.
+      const { data: w } = await supabase.from('workshops').select('id, hub_id, start_date, label').eq('hub_id', hubId);
+      if (cancelled) return;
+      const workshopRows = (w ?? []) as WorkshopRow[];
+      const scopedWorkshopId = activeWorkshop(workshopRows, nzNow())?.id ?? null;
+
+      let ticksQuery = supabase.from('ticks').select('hub_id, scope, item_index, ticked_at, ticked_by, workshop_id').eq('hub_id', hubId);
+      let awardsQuery = supabase
+        .from('points_awards')
+        .select('id, hub_id, day_id, group_id, delta, awarded_by, created_at, workshop_id')
+        .eq('hub_id', hubId);
+      let signOffsQuery = supabase.from('sign_offs').select('hub_id, scope, signed_by, signed_at, workshop_id').eq('hub_id', hubId);
+      if (scopedWorkshopId == null) {
+        ticksQuery = ticksQuery.is('workshop_id', null);
+        awardsQuery = awardsQuery.is('workshop_id', null);
+        signOffsQuery = signOffsQuery.is('workshop_id', null);
+      } else {
+        ticksQuery = ticksQuery.eq('workshop_id', scopedWorkshopId);
+        awardsQuery = awardsQuery.eq('workshop_id', scopedWorkshopId);
+        signOffsQuery = signOffsQuery.eq('workshop_id', scopedWorkshopId);
+      }
+
+      const [t, a, s, sd, hg] = await Promise.all([
+        ticksQuery,
+        awardsQuery,
+        signOffsQuery,
         supabase.from('speech_details').select('id, hub_id, workshop_id, theme, dates, tutors').eq('hub_id', hubId),
         supabase.from('hub_groups').select('id, hub_id, workshop_id, group_ids').eq('hub_id', hubId),
       ]);
@@ -136,7 +163,6 @@ export function HubDataProvider({
       );
       setHubGroupsRows((hg.data ?? []) as HubGroupsRow[]);
 
-      const workshopRows = (w.data ?? []) as WorkshopRow[];
       setWorkshops(workshopRows);
 
       // Once per calendar day, auto-advance to whichever D1-D5 day today
